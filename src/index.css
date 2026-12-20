@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Curevo-inspired Healthcare Palette: Deep Navy, Medical Blue, Soft Ice Grey, Subtle Teal */
+  --color-navy-950: #061A2E;
+  --color-navy-900: #0A2540;
+  --color-navy-800: #11365B;
+  --color-medical-700: #0A5282;
+  --color-medical-600: #0E6BA8;
+  --color-medical-500: #1C82C2;
+  --color-medical-50: #EEF6FC;
+  --color-teal-700: #0C6F71;
+  --color-teal-600: #0F8B8D;
+  --color-teal-50: #EDF8F8;
+  --color-canvas: #F4F7FB;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    color: #0A2540;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.curevo-hero-bg {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(14, 107, 168, 0.1) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(15, 139, 141, 0.08) 0%, transparent 40%),
+    linear-gradient(180deg, #F4F8FC 0%, #FFFFFF 100%);
+}
+
+.curevo-card-shadow {
+  box-shadow: 0 12px 36px -16px rgba(10, 37, 64, 0.12);
+}
+
+.curevo-card-shadow-lg {
+  box-shadow: 0 24px 60px -20px rgba(10, 37, 64, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

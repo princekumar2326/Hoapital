@@ -1,0 +1,6 @@
+{
+  "name": "Solanki Hospital & Pre Medical Center",
+  "description": "Official healthcare and defence recruitment pre-medical guidance platform for Solanki Hospital & Pre Medical Center, Agra.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
