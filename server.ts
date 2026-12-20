@@ -298,6 +298,20 @@ async function createApp() {
   // Enforce CSRF check on all cookie-mutating API routes
   app.use('/api', verifyCsrfOrigin);
 
+  // Lazily ensure Neon schema is initialized before DB-backed API routes run
+  app.use('/api', async (req, _res, next) => {
+    if (req.path === '/health' || !isDatabaseConfigured || isSchemaReady()) {
+      next();
+      return;
+    }
+    try {
+      await ensureDatabaseSchema();
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // ---------------- HEALTH ----------------
   app.get('/api/health', async (req, res) => {
     let dbConnected = false;
@@ -1610,7 +1624,10 @@ async function createApp() {
   app.use('/api', handleApiError);
 
   // ---------------- FRONTEND (Vite Middleware in Dev, Static dist in Prod) ----------------
-  const isProd = process.env.NODE_ENV === 'production';
+  const entryPath = process.argv[1] || '';
+  const runningBuiltBundle =
+    entryPath.endsWith('dist/server.mjs') || entryPath.endsWith('dist\\server.mjs');
+  const isProd = process.env.NODE_ENV === 'production' || runningBuiltBundle;
   const distDir = path.resolve(process.cwd(), 'dist');
 
   if (!isProd) {
@@ -1625,14 +1642,15 @@ async function createApp() {
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
-  }
-
-  if (isDatabaseConfigured) {
-    await ensureDatabaseSchema();
+  } else {
+    console.error(`[Server] Production build directory missing at ${distDir}. Run "bun run build" first.`);
   }
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Solanki Hospital server listening on http://0.0.0.0:${PORT}`);
+    if (isDatabaseConfigured) {
+      void ensureDatabaseSchema();
+    }
   });
 }
 
