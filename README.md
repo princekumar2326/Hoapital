@@ -1,64 +1,242 @@
-# Solanki Hospital & Pre Medical Center — Neon PostgreSQL Setup Guide
+# 🏥 Solanki Hospital & Pre Medical Center
 
-This project runs as a full-stack **React + Express + Neon Serverless PostgreSQL (Drizzle ORM)** application with **Admin-only Email & Password authentication** (zero staff portal, zero Google/Gmail OAuth, zero public signup, zero automatic account creation, zero frontend database credentials).
+<p align="center">
+  <strong>Healthcare Services & Defence Medical Guidance</strong>
+</p>
 
-## 1. Environment Variables (Backend Only)
+<p align="center">
+  A modern, responsive hospital website designed to provide healthcare information, appointment booking, and defence recruitment pre-medical guidance.
+</p>
 
-Configure these secrets in your backend environment settings (never prefix database variables with `VITE_`):
+---
+
+## 🌟 About the Project
+
+**Solanki Hospital & Pre Medical Center** is a healthcare website focused on providing medical services and pre-medical guidance for candidates preparing for defence and government recruitment examinations.
+
+The platform aims to make hospital information, medical guidance, and appointment enquiries easily accessible through a modern and user-friendly interface.
+
+## ✨ Key Features
+
+### 🌐 Public Website
+- Modern and responsive hospital website.
+- Professional homepage and hero section.
+- About the hospital.
+- Medical services and facilities.
+- Defence recruitment medical guidance.
+- SSC GD and Army medical guidance.
+- Gallery and hospital photographs.
+- Contact information.
+- Appointment booking form.
+- Patient enquiries.
+- Social media integration.
+
+### 🔐 Admin Authentication
+- Dedicated Admin Login page.
+- Email and Password authentication.
+- Create Account option for authorized administrators.
+- Forgot Password functionality.
+- Show/Hide Password.
+- Secure session management.
+- Protected Admin Dashboard.
+- No Staff Login.
+- No Google or Gmail OAuth login.
+- No unrestricted public administrator registration.
+
+### 📊 Admin Dashboard
+
+The admin dashboard is intended to manage:
+
+- Website content.
+- Hospital services.
+- Appointment requests.
+- Patient enquiries.
+- Gallery images.
+- Testimonials.
+- Contact information.
+- Website settings.
+
+### 🗄️ Database
+
+**Neon PostgreSQL** is the planned primary database.
+
+Database functionality includes:
+- Administrator account information.
+- Appointment records.
+- Contact enquiries.
+- Website content.
+- Gallery information.
+- Other application data.
+
+Database credentials must remain on the backend.
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React / TypeScript | Frontend |
+| Tailwind CSS | Styling |
+| Framer Motion | Animations |
+| Lucide Icons | Icons |
+| Node.js | Backend |
+| Neon PostgreSQL | Database |
+| Better Auth | Authentication |
+| Git & GitHub | Version control |
+
+*Update this list to match the packages actually installed in the repository.*
+
+---
+
+## 📁 Project Structure
+
+```text
+Solanki-Hospital/
+│
+├── public/
+│   ├── images/
+│   └── assets/
+│
+├── src/
+│   ├── components/
+│   ├── pages/
+│   ├── admin/
+│   ├── services/
+│   ├── hooks/
+│   ├── styles/
+│   └── App.tsx
+│
+├── server/
+│   ├── routes/
+│   ├── auth/
+│   └── database/
+│
+├── .env.example
+├── package.json
+└── README.md
+```
+
+*The structure above is a suggested structure; adapt it to the actual project.*
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/princekumar2326/Hoapital.git
+```
+
+### 2. Open the Project
+
+```bash
+cd Hoapital
+```
+
+### 3. Install Dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file using the following example:
 
 ```env
-# Pooled Neon connection string (used by the running server)
-DATABASE_URL="postgresql://USER:PASSWORD@YOUR_EP_POOLER.REGION.aws.neon.tech/neondb?sslmode=require"
-
-# Direct (unpooled) Neon connection string (used when running migrations)
-DATABASE_URL_UNPOOLED="postgresql://USER:PASSWORD@YOUR_EP.REGION.aws.neon.tech/neondb?sslmode=require"
+DATABASE_URL=your_neon_database_connection_string
 ```
 
-## 2. Apply Database Migrations
+Add any additional environment variables required by your actual authentication and backend configuration.
 
-Option A — Run the SQL migration directly in **Neon Console → SQL Editor**:
-- Paste and execute `drizzle/0000_initial_neon_schema.sql`.
+**Important:** Never upload your real `.env` file or database password to GitHub.
 
-Option B — Push via Drizzle Kit CLI (uses `DATABASE_URL_UNPOOLED` if set, otherwise `DATABASE_URL`):
+### 5. Configure Neon PostgreSQL
+
+1. Create an account at https://neon.com/.
+2. Create a PostgreSQL project.
+3. Copy your database connection string.
+4. Add it to your backend environment variables.
+5. Run the project's database migrations.
+
+### 6. Start the Development Server
+
 ```bash
-npm run db:push
+npm run dev
 ```
 
-### Core Tables Created
-- `users` (`id`, `full_name`, `email` unique, `password_hash`, `role = 'admin'`, `is_active`, `created_at`, `updated_at`)
-- `sessions` (SHA-256 hashed HTTP-only cookie tokens with expiry & revocation)
-- `password_reset_tokens` (SHA-256 hashed single-use 30-min reset tokens)
-- `appointments` (`id`, `reference_number`, `patient_name`, `phone`, `email`, `age`, `gender`, `city`, `recruitment_category`, `service`, `appointment_date`, `appointment_time`, `message`, `status`, `admin_notes`, `created_at`, `updated_at`)
-- `contact_messages` (`id`, `name`, `phone`, `email`, `subject`, `message`, `status`, `created_at`)
-- Plus hospital catalog tables: `services`, `recruitment_categories`, `doctors`, `medical_camps`, `camp_registrations`, `gallery`, `videos`, `instagram_posts`, `testimonials`, `faqs`, `site_settings`.
+*Use the actual scripts defined in package.json.*
 
-## 3. Initial Administrator Setup & Invitations
+---
 
-No hardcoded passwords or default accounts are seeded. After setting `DATABASE_URL` and starting the server (which automatically creates all tables via `CREATE TABLE IF NOT EXISTS`):
+## 🔒 Security
 
-- **Option A — One-Time Web Setup**: Open `/admin/login` → click **Create Account** (`/admin/register`). While zero administrators exist in `users`, the page allows creating the very first administrator account (`POST /api/auth/register`). Once created, public initial setup locks permanently.
-- **Option B — CLI Provisioning**:
-  ```bash
-  ADMIN_NAME="Hospital Admin" ADMIN_EMAIL="admin@yourdomain.com" ADMIN_PASSWORD="YourStrongPassword123!" npm run admin:create
-  ```
-- **Adding Additional Administrators**: Sign in at `/admin/login` → open **Admin Accounts** in `/admin/dashboard` → generate a single-use, time-limited invitation link for the invitee's exact email address. Only the SHA-256 hash of the token is stored in Neon PostgreSQL (`admin_invitations`), and uninvited visitors are denied registration (`403 Forbidden`).
+Security is an important part of this project.
 
-## 4. Admin Portal Routes
+- Only authorized administrators can access the admin dashboard.
+- No public staff registration or staff login.
+- No Google OAuth login.
+- Passwords must be securely hashed by the authentication provider.
+- Database credentials must never be exposed in frontend code.
+- Admin permissions must be verified on the backend.
+- Protected routes and secure sessions must be implemented.
+- Public users must not be able to assign themselves administrator privileges.
 
-- `/admin/login` — Private Email & Password login with Show/Hide Password, Remember Me, Forgot Password, Reset Password token flow, and a **Create Account** link.
-- `/admin/register` — Restricted registration supporting one-time initial administrator setup or a valid single-use administrator invitation.
-- `/admin/dashboard` — Protected dashboard for managing appointments, contact enquiries, administrator accounts & invitations, medical services, recruitment categories, doctors, medical camps, gallery, YouTube videos, Instagram links, testimonials, FAQs, contact details, and website settings.
+---
 
-## 5. Password Reset
+## 📱 Social Media
 
-- `/api/auth/forgot-password` generates a cryptographically random token for active administrator emails, stores only its SHA-256 hash in `password_reset_tokens` (30-min expiry), and returns a non-enumerating confirmation message.
-- To dispatch reset emails automatically in production, connect an SMTP or transactional email provider (e.g., Resend/Postmark) inside `/api/auth/forgot-password`.
-- Submitting a valid token to `/api/auth/reset-password` updates the `scrypt` password hash, marks the token used, and revokes all active sessions for that administrator.
+**Instagram:**  
+https://www.instagram.com/solanki_pre_medical_hospital/
 
-## 6. Security Highlights
+**YouTube:**  
+https://www.youtube.com/@MahipalSingh-mk4br
 
-- All database connections run exclusively on the Express backend via `@neondatabase/serverless`.
-- Queries are strictly parameterized through Drizzle ORM.
-- Passwords use salted `scrypt` hashing + `timingSafeEqual` verification; session and reset tokens are stored as SHA-256 hashes.
-- Session cookies use `HttpOnly; Secure; SameSite=None; Partitioned` (HTTPS/iframe) with CSRF origin / `X-Requested-With` checks and rate limiting on login, reset, and public forms.
-- Every `/api/admin/*` endpoint enforces server-side authentication and `role === 'admin' && isActive` verification.
+---
+
+## 🎯 Project Goals
+
+- Provide an informative digital presence for the hospital.
+- Make medical guidance accessible to recruitment candidates.
+- Simplify appointment enquiries.
+- Provide secure website administration.
+- Build a scalable database-backed platform.
+
+---
+
+## 🔮 Future Improvements
+
+- Enhanced appointment management.
+- Improved admin analytics.
+- Medical camp updates.
+- Dynamic gallery management.
+- Website content management.
+- Better mobile experience.
+- Additional accessibility improvements.
+
+---
+
+## 👨‍💻 Developer
+
+**Prince Kumar**
+
+GitHub: https://github.com/princekumar2326
+
+---
+
+## 📄 License
+
+No license has been specified yet. All rights reserved unless a license is added to this repository.
+
+---
+
+<p align="center">
+  <strong>Solanki Hospital & Pre Medical Center</strong><br>
+  Healthcare Guidance • Medical Services • Defence Medical Preparation
+</p>
+
+<p align="center">
+  Built with ❤️
+</p>
