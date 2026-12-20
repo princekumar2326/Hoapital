@@ -1,0 +1,23 @@
+[build]
+  command = "bun run build"
+  publish = "dist"
+
+[functions]
+  node_bundler = "esbuild"
+
+# API requests go to the Express app running as a Netlify Function
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# Single-page app fallback for client-side routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[dev]
+  command = "npx vite --port 5173"
+  targetPort = 5173
